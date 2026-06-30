@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevBoard // Agile Kanban Dashboard</title>
+    <meta name="description" content="An advanced Agile Kanban Board to manage tasks, streamline workflow, and boost productivity. Includes Drag & Drop, advanced filtering, and LocalStorage persistence.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Outer Glow Effects -->
+    <div class="glow-bg glow-primary"></div>
+    <div class="glow-bg glow-secondary"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-cubes-stacked"></i></div>
+                <div class="logo-text">
+                    <h1>DevBoard</h1>
+                    <span class="sub-logo">Agile Workspace</span>
+                </div>
+            </div>
+
+            <!-- Stats Dashboard Widget -->
+            <div class="stats-dashboard">
+                <div class="stat-card" id="stat-total">
+                    <span class="stat-label">Total Tasks</span>
+                    <span class="stat-value">0</span>
+                </div>
+                <div class="stat-card" id="stat-completed">
+                    <span class="stat-label">Progress</span>
+                    <div class="progress-container">
+                        <span class="stat-value">0%</span>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card" id="stat-active">
+                    <span class="stat-label">Active Work</span>
+                    <span class="stat-value">0</span>
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="header-actions">
+                <button id="btn-reset" class="btn btn-secondary" title="Restore seed tasks"><i class="fa-solid fa-arrows-rotate"></i> Reset Board</button>
+                <button id="btn-add-task-header" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Task</button>
+            </div>
+        </header>
+
+        <!-- Search and Filter Bar -->
+        <section class="toolbar">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search tasks by title, description..." autocomplete="off">
+                <button id="btn-clear-search" class="btn-icon hidden" title="Clear Search"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="filter-controls">
+                <!-- Priority Selector -->
+                <div class="filter-group">
+                    <label for="filter-priority"><i class="fa-solid fa-triangle-exclamation"></i> Priority</label>
+                    <select id="filter-priority">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <!-- Tag Filters (Dynamic selection will be generated here) -->
+                <div class="filter-group tag-filters-container">
+                    <label><i class="fa-solid fa-tags"></i> Tags</label>
+                    <div class="tag-pills" id="filter-tags-list">
+                        <!-- Dynamic Tags inserted by JS -->
+                    </div>
+                </div>
+                
+                <button id="btn-clear-filters" class="btn-text hidden">Clear Filters</button>
+            </div>
+        </section>
+
+        <!-- Main Kanban Board Grid -->
+        <main class="board-grid">
+            <!-- Backlog Column -->
+            <section class="board-column" data-status="backlog">
+                <div class="column-header">
+                    <div class="column-title-wrapper">
+                        <span class="status-dot dot-backlog"></span>
+                        <h2>Backlog</h2>
+                        <span class="column-count">0</span>
+                    </div>
+                    <button class="btn-icon btn-add-in-column" title="Add to Backlog" data-status="backlog"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="column-body drag-zone" id="col-backlog">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+
+            <!-- In Progress Column -->
+            <section class="board-column" data-status="in-progress">
+                <div class="column-header">
+                    <div class="column-title-wrapper">
+                        <span class="status-dot dot-in-progress"></span>
+                        <h2>In Progress</h2>
+                        <span class="column-count">0</span>
+                    </div>
+                    <button class="btn-icon btn-add-in-column" title="Add to In Progress" data-status="in-progress"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="column-body drag-zone" id="col-in-progress">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+
+            <!-- Review Column -->
+            <section class="board-column" data-status="review">
+                <div class="column-header">
+                    <div class="column-title-wrapper">
+                        <span class="status-dot dot-review"></span>
+                        <h2>Review</h2>
+                        <span class="column-count">0</span>
+                    </div>
+                    <button class="btn-icon btn-add-in-column" title="Add to Review" data-status="review"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="column-body drag-zone" id="col-review">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+
+            <!-- Completed Column -->
+            <section class="board-column" data-status="completed">
+                <div class="column-header">
+                    <div class="column-title-wrapper">
+                        <span class="status-dot dot-completed"></span>
+                        <h2>Completed</h2>
+                        <span class="column-count">0</span>
+                    </div>
+                    <button class="btn-icon btn-add-in-column" title="Add to Completed" data-status="completed"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="column-body drag-zone" id="col-completed">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals Container (Unified Create/Edit Modal) -->
+    <div class="modal-backdrop hidden" id="task-modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3 id="modal-title">Create New Task</h3>
+                <button class="btn-icon btn-close-modal" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="task-form" class="modal-form">
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-input-title">Task Title <span class="required">*</span></label>
+                    <input type="text" id="task-input-title" placeholder="What needs to be done?" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-input-desc">Description</label>
+                    <textarea id="task-input-desc" placeholder="Provide details about this task..." rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-half">
+                        <label for="task-input-status">Status / Column</label>
+                        <select id="task-input-status">
+                            <option value="backlog">Backlog</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="review">Review</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group col-half">
+                        <label for="task-input-priority">Priority</label>
+                        <select id="task-input-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-half">
+                        <label for="task-input-date">Due Date</label>
+                        <input type="date" id="task-input-date">
+                    </div>
+                    <div class="form-group col-half">
+                        <label>Tags</label>
+                        <div class="tag-input-container">
+                            <input type="text" id="task-tag-raw" placeholder="Add tag + Enter..." autocomplete="off">
+                        </div>
+                        <div class="modal-tag-pills" id="modal-tags-list">
+                            <!-- Dynamic tag chips for current task -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-task">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dynamic Toast Notification Container -->
+    <div class="toast-container" id="toast-container">
+        <!-- Toast popups injected dynamically -->
+    </div>
+
+    <!-- Main JS Application script -->
+    <script src="app.js"></script>
+</body>
+</html>
